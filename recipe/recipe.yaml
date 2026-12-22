@@ -13,7 +13,7 @@ source:
   sha256: 0e6c501cf62d78184e3f6104ea9d49fcdc9075a9b53b93accd981096d73e64ec
 
 build:
-  number: 0
+  number: 1
   script:
     - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
     - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
