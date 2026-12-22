@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: harfile
-  version: "0.7.1"
+  version: "0.8.0"
 
 package:
   name: ${{ name|lower }}
@@ -10,34 +10,39 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/harfile-${{ version }}.tar.gz
-  sha256: 14928a558cff5725008ccccb7bdd7a4cbcd42e08e6d1a5146e056a1d9e2d6bd3
+  sha256: 0e6c501cf62d78184e3f6104ea9d49fcdc9075a9b53b93accd981096d73e64ec
 
 build:
   number: 0
-  noarch: python
-  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
+  build:
+    - ${{ compiler("c") }}
+    - ${{ stdlib("c") }}
+    - ${{ compiler("rust") }}
+    - cargo-bundle-licenses
   host:
-    - python ${{ python_min }}.*
-    - hatchling
+    - python
+    - maturin >=1.9.4,<2.0
     - pip
   run:
-    - python >=${{ python_min }}
+    - python
 
 tests:
   - python:
       imports:
         - harfile
       pip_check: true
-      python_version:
-        - ${{ python_min }}.*
-        - "*"
 
 about:
   summary: Writer for HTTP Archive (HAR) files
   license: MIT
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
   homepage: https://github.com/schemathesis/harfile
 
 extra:
